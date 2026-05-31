@@ -164,9 +164,15 @@ const ConfettiEffect: React.FC<ConfettiEffectProps> = ({ active }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!active) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
+
+    if (!active) {
+      const ctx = canvas.getContext('2d');
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -218,6 +224,11 @@ const ConfettiEffect: React.FC<ConfettiEffectProps> = ({ active }) => {
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       
+      // If spawning has stopped and all particles have left the screen, stop loop
+      if (!spawnAllowed && particles.length === 0) {
+        return;
+      }
+
       // Spawn side streams intermittently only if spawning is allowed
       if (spawnAllowed && Math.random() > 0.4) {
         // Left
@@ -277,6 +288,7 @@ const ConfettiEffect: React.FC<ConfettiEffectProps> = ({ active }) => {
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(animationId);
       clearTimeout(stopSpawningTimeout);
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
     };
   }, [active]);
 
